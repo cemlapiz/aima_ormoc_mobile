@@ -1,0 +1,37 @@
+# Codemagic build for the iPhone, without code signing (B145).
+#
+# This builds the donor app on a Codemagic Mac and hands back an UNSIGNED .ipa. It is signed on a PC with Sideloadly and a
+# free Apple ID, so no Apple Developer Program membership is needed. Set AIMA_API_URL below to your own server first.
+#
+# It only runs when someone presses "Start new build" (there is no `triggering:` block), so a push does not spend the free
+# build minutes. The server address is compiled in, as for the Android APK: change AIMA_API_URL below to point elsewhere.
+workflows:
+  ios-unsigned:
+    name: iPhone build (unsigned, for Sideloadly)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      # The version this project was built and tested with. If Codemagic does not offer it, use `stable`.
+      flutter: 3.47.2
+      xcode: latest
+      cocoapods: default
+      vars:
+        AIMA_API_URL: https://your-server.example/api/v1
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build the iPhone app without code signing
+        # Demo login is off in a release build whatever is passed; the line says it plainly.
+        script: |
+          flutter build ios --release --no-codesign \
+            --dart-define=AIMA_ENABLE_DEMO_AUTH=false \
+            --dart-define=AIMA_API_URL=$AIMA_API_URL
+      - name: Pack Runner.app into an .ipa
+        # An .ipa is a zip with the app inside a folder named Payload.
+        script: |
+          cd build/ios/iphoneos
+          mkdir Payload
+          cp -R Runner.app Payload/
+          zip -qr aima-ormoc-unsigned.ipa Payload
+    artifacts:
+      - build/ios/iphoneos/aima-ormoc-unsigned.ipa

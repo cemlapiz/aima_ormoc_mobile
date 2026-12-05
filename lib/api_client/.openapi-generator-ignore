@@ -1,0 +1,13 @@
+# The mobile app commits only the runtime dart-dio client and its package
+# manifest. These generated documents and placeholder tests add review noise
+# but are neither built nor executed by the application.
+doc/**
+test/**
+README.md
+analysis_options.yaml
+.openapi-generator/**
+.gitignore
+
+# The committed manifest pins the SDK to the app's (sdk: ^3.13.2). The generator would reset it to a
+# 2.x constraint, which puts the library and its build_runner parts on different language versions.
+pubspec.yaml
